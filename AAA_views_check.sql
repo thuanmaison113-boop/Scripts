@@ -67,7 +67,6 @@ GROUP BY delivery_order_num
 HAVING COUNT(*) > 1
 ORDER BY duplicate_count DESC;
 
-
 CREATE VIEW vw_check_dup_PO_inbound AS
 SELECT 
     purchase_order_num,

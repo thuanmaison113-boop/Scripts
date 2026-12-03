@@ -16,11 +16,11 @@ where barcode = 8887049434551
 
 
 select * from defect -- defect by style code1 
-where style_code = "PW1-26480096-1"
+where style_code = "PM1-85110471"
 order by id desc
 
 
 
 
 select * from item_list-- item list by style code
-where style_code = "PM1-85110464"
+where style_code = "PW2-75210197"

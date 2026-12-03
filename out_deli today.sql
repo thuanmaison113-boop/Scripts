@@ -2,7 +2,7 @@ SELECT
 	id,
 	delivery_date as ngày_yêu_cầu_giao,
 	post_date as ngày_post,
-	checklist,
+	e_invoice,
 	brand_name as nhãn,
 	shop_code as mã_shop,
     shop_name as tên_shop,

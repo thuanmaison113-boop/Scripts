@@ -1,1 +1,0 @@
-SELECT 'data_tool_pullback_today' AS view_name, COUNT(*) AS n_rows FROM "data_tool_pullback_today";

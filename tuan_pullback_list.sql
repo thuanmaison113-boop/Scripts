@@ -23,11 +23,11 @@ arrival_date
 FROM inbound  
 WHERE current_action IS NULL AND region <> 'CONT'
 AND purchase_order_num IN (
-4700539479,
-4700539546,
-4700539592,
-4700539630,
-4700539650
+4700542567,
+4700542615,
+4700542666
+
+
 
 
 );

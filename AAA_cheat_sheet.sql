@@ -59,16 +59,6 @@ WHERE id IN (SELECT id FROM vw_check_do_status_wrong);
 
 
 
-UPDATE item_material SET material = REPLACE(material, 'Thành phần: ', '') WHERE material LIKE '%Thành phần: %';
-UPDATE item_material SET material = REPLACE(material, 'Thành phần chính', 'chính') WHERE material LIKE '%Thành phần%';
-UPDATE item_material SET material = REPLACE(material, 'Lớp lót', 'lót') WHERE material LIKE '%Lớp lót%';
-UPDATE item_material SET material = REPLACE(material, 'Lớp đế', 'đế') WHERE material LIKE '%Lớp đế%';
-UPDATE item_material SET material = 'Da Tổng Hợp' WHERE material = 'Da Tổng Hợp (chính)';
-DELETE FROM item_material WHERE material = 'Theo thông tin trên bao bì' OR material is null OR barcode like '%+12';
-
--- DELETE row have lower id in item_material
-DELETE FROM item_material WHERE id NOT IN ( SELECT MAX(id) FROM item_material GROUP BY barcode ) AND barcode IN ( SELECT barcode FROM item_material GROUP BY barcode HAVING COUNT(*) > 1 );
-
 -------------------Check inbound integrity
 SELECT id, shop_code, shop_name AS recorded_shop_name,
        (SELECT s.shop_name FROM shop s WHERE s.shop_code = i.shop_code) AS correct_shop_name,
@@ -197,7 +187,7 @@ WHERE status IS NOT
 -- alter table statement
 ALTER TABLE carrier_zone_hcm RENAME COLUMN "description" TO district;
 ALTER TABLE shop DROP COLUMN pullback_schedule;
-ALTER TABLE shop ADD COLUMN pullback_schedule INTEGER DEFAULT 0 CHECK (pullback_schedule IN (0, 1));
+ALTER TABLE site_info ADD COLUMN company_address TEXT;
 
 -- export sample data
 SELECT 'SELECT * FROM (SELECT * FROM "' || name || '" ORDER BY id DESC LIMIT 500) ORDER BY id;'
@@ -247,3 +237,15 @@ GROUP BY "table", parent;
 
 -- change character inside string
 UPDATE outbound_groupx SET shop_code = 'ONS ' || SUBSTR(shop_code, 5) WHERE shop_code LIKE 'ONR %';
+
+
+
+UPDATE item_material SET material = REPLACE(material, 'Thành phần: ', '') WHERE material LIKE '%Thành phần: %';
+UPDATE item_material SET material = REPLACE(material, 'Thành phần chính', 'chính') WHERE material LIKE '%Thành phần%';
+UPDATE item_material SET material = REPLACE(material, 'Lớp lót', 'lót') WHERE material LIKE '%Lớp lót%';
+UPDATE item_material SET material = REPLACE(material, 'Lớp đế', 'đế') WHERE material LIKE '%Lớp đế%';
+UPDATE item_material SET material = 'Da Tổng Hợp' WHERE material = 'Da Tổng Hợp (chính)';
+DELETE FROM item_material WHERE material = 'Theo thông tin trên bao bì' OR material is null OR barcode like '%+12';
+
+-- DELETE row have lower id in item_material
+DELETE FROM item_material WHERE id NOT IN ( SELECT MAX(id) FROM item_material GROUP BY barcode ) AND barcode IN ( SELECT barcode FROM item_material GROUP BY barcode HAVING COUNT(*) > 1 );
