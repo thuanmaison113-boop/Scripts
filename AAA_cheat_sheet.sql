@@ -25,15 +25,10 @@ DELETE FROM sqlite_sequence WHERE name = 'soh_main';
 DELETE FROM sqlite_sequence WHERE name = 'soh_taras';
 
 
-
 UPDATE soh_main SET unrestricted = REPLACE(unrestricted, ',', '') WHERE unrestricted LIKE '%,%';
 UPDATE soh_taras SET unrestricted = REPLACE(unrestricted, ',', '') WHERE unrestricted LIKE '%,%';
 DELETE FROM soh_main  WHERE COALESCE(barcode, '') = '' AND COALESCE(article_number, '') = '';
 DELETE FROM soh_taras WHERE COALESCE(barcode, '') = '' AND COALESCE(article_number, '') = '';
-
-
-UPDATE outbound SET one_off_event = LOWER(TRIM(one_off_event)) WHERE one_off_event IS NOT NULL AND one_off_event <> LOWER(TRIM(one_off_event));
-UPDATE inbound SET one_off_event = LOWER(TRIM(one_off_event)) WHERE one_off_event IS NOT NULL AND one_off_event <> LOWER(TRIM(one_off_event));
 
 
 -- GET COLUMN LIST HORIZONTALLY
@@ -45,18 +40,6 @@ SELECT name || ',' AS column_name_with_comma FROM PRAGMA_TABLE_INFO('inbound');
 -------------------thêm dòng ảo để cân bằng báo cáo ngày
 INSERT INTO inbound (shop_code, good_issue_date,status,arrival_date,current_action, good_receipt_date) VALUES ('TEMP','2026-11-18', 'complete', '2026-11-18', 'confirm','2026-11-18');
 INSERT INTO outbound (shop_code, post_date) VALUES ('TEMP', '2026-04-04');
-
--- fix dòng bị sai DO status
-UPDATE outbound
-SET delivery_order_status = CASE
-        WHEN post_date IS NOT NULL AND (IFNULL(product_qty, 0) > 0 OR IFNULL(paper_bag_qty, 0) > 0) THEN 'complete'
-        WHEN post_date IS NOT NULL THEN 'cancel'
-        WHEN IFNULL(product_qty, 0) > 0 OR IFNULL(paper_bag_qty, 0) > 0 THEN 'process'
-        ELSE 'pending'
-    END
-WHERE id IN (SELECT id FROM vw_check_do_status_wrong);
-
-
 
 
 -------------------Check inbound integrity
@@ -234,9 +217,6 @@ SELECT "table", parent, COUNT(*) AS bad_rows
 FROM pragma_foreign_key_check
 WHERE "table" IN ('pullback', 'outbound_include', 'outbound_groupx')
 GROUP BY "table", parent;
-
--- change character inside string
-UPDATE outbound_groupx SET shop_code = 'ONS ' || SUBSTR(shop_code, 5) WHERE shop_code LIKE 'ONR %';
 
 
 

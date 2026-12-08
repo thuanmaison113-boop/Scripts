@@ -117,6 +117,32 @@ FROM (
 ) x
 WHERE delivery_order_status <> expected_status;
 
+-- update status
+UPDATE outbound
+SET delivery_order_status = CASE
+    WHEN post_date IS NOT NULL
+         AND (IFNULL(product_qty, 0) > 0 OR IFNULL(paper_bag_qty, 0) > 0)
+        THEN 'complete'
+    WHEN post_date IS NOT NULL
+        THEN 'cancel'
+    WHEN IFNULL(product_qty, 0) > 0 OR IFNULL(paper_bag_qty, 0) > 0
+        THEN 'process'
+    ELSE 'pending'
+END
+WHERE delivery_order_status <> CASE
+    WHEN post_date IS NOT NULL
+         AND (IFNULL(product_qty, 0) > 0 OR IFNULL(paper_bag_qty, 0) > 0)
+        THEN 'complete'
+    WHEN post_date IS NOT NULL
+        THEN 'cancel'
+    WHEN IFNULL(product_qty, 0) > 0 OR IFNULL(paper_bag_qty, 0) > 0
+        THEN 'process'
+    ELSE 'pending'
+END
+OR delivery_order_status IS NULL;
 
+-- upate event
+UPDATE outbound SET one_off_event = LOWER(TRIM(one_off_event)) WHERE one_off_event IS NOT NULL AND one_off_event <> LOWER(TRIM(one_off_event));
+UPDATE inbound SET one_off_event = LOWER(TRIM(one_off_event)) WHERE one_off_event IS NOT NULL AND one_off_event <> LOWER(TRIM(one_off_event));
 
 
