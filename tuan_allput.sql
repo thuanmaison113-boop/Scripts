@@ -10,6 +10,7 @@ transfer_order_quality_issue AS TO_QI,
 transfer_order_shortage AS TO_lost,
 delivery_order_num AS DO,
 purchase_order_num,
+good_receipt_date,
 substandard_qty
 FROM inbound
 WHERE action = 'post'

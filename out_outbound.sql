@@ -19,7 +19,11 @@ id
 FROM outbound o
 where o.transfer_order_num in (
 --where delivery_order_num in (
-2000214881
+2000217608,
+2000217620,
+2000217626,
+2000217610
+
 
 
 

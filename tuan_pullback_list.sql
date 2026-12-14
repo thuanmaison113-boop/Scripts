@@ -21,15 +21,13 @@ shop_name AS shop,
 good_issue_date AS send_date,
 arrival_date
 FROM inbound  
-WHERE /*current_action IS NULL AND region <> 'CONT' AND*/
- purchase_order_num IN (
-4700543975,
-4700543977,
-4700544149,
-4700544432
-
-
-
+WHERE purchase_order_num IN (
+4700544477,
+4700544529,
+4700546069,
+4700546160,
+4700546193,
+4700546338
 
 
 
