@@ -1618,3 +1618,13 @@ CREATE TABLE site_info (
     company_address TEXT
     CHECK (warehouse_no = substr(main_site, -3))
 );
+
+CREATE TABLE brand_extend (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    style_code TEXT NOT NULL,
+	section TEXT NOT NULL,
+	quantity TEXT NOT NULL,
+	capacity TEXT NOT NULL,
+	bin_type TEXT NOT NULL,
+	site TEXT NOT NULL
+);

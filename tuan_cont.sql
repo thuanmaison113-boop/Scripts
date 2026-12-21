@@ -17,6 +17,7 @@ checklist,
 good_issue_date,
 current_action,
 good_receipt_date,
+substandard_qty,
 arrival_date AS Arrival
 FROM inbound
 WHERE region = 'CONT'
