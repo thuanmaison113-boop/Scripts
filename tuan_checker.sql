@@ -12,14 +12,14 @@ order by id desc
 SELECT *
 FROM outbound
 WHERE stock_transfer_order_num IN (
-4500246013
+4700549222
 )
 
 
 SELECT *
 FROM outbound
 WHERE delivery_order_num in (
-80249910
+80250281
 )
 
 select *
@@ -30,30 +30,18 @@ where purchase_order_num = 4700544285
 select *
 from inbound
 where purchase_order_num in (
-4700550986
-
+4700550987
 )
 
 select *
 from inbound
 where delivery_order_num in (
-80249525
-80249526
-80249527
-80249528
-80249529
-80249530
-80249531
-80249532
-80249533
-80249534
-80249535
-80249536
+1000558283
 )
 
 select *
 from outbound
-where id = 65886
+where id = 66011
 
 
 SELECT * FROM defect d -- DEFECT BY SHOP CODE
@@ -63,7 +51,9 @@ WHERE i.shop_code = '1060' ORDER BY d.id DESC;
 
 SELECT * FROM defect
 where barcode in (
-8887049225555
+8887049393957
+
+
 
 )
 

@@ -146,3 +146,13 @@ UPDATE outbound SET one_off_event = LOWER(TRIM(one_off_event)) WHERE one_off_eve
 UPDATE inbound SET one_off_event = LOWER(TRIM(one_off_event)) WHERE one_off_event IS NOT NULL AND one_off_event <> LOWER(TRIM(one_off_event));
 
 
+CREATE VIEW IF NOT EXISTS vw_check_brand_section_sync AS
+SELECT 'only in brand_section' AS issue, o.brand_code, o.goods_type AS type_code, o.section_code
+FROM data_tool_brand_section_code o
+LEFT JOIN brand_section_code n ON n.brand_code = o.brand_code AND n.type_code = o.goods_type AND n.section_code = o.section_code
+WHERE n.brand_code IS NULL
+UNION ALL
+SELECT 'only in brand_section_code', n.brand_code, n.type_code, n.section_code
+FROM brand_section_code n JOIN section_type t ON t.type_code = n.type_code AND t.wide_column IS NOT NULL AND t.wide_column <> '-'
+LEFT JOIN data_tool_brand_section_code o ON o.brand_code = n.brand_code AND o.goods_type = n.type_code AND o.section_code = n.section_code
+WHERE o.brand_code IS NULL;

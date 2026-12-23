@@ -1628,3 +1628,33 @@ CREATE TABLE brand_extend (
 	bin_type TEXT NOT NULL,
 	site TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS section_type (
+    type_code   TEXT PRIMARY KEY,                         -- multi, shoe, bag ... (small letters, no space)
+    type_name   TEXT NOT NULL UNIQUE,                     -- Multi (801/802/803), Shoe ...
+    wide_column TEXT UNIQUE,                              -- the old brand_section column it mirrors ('-' = new type, no column)
+    sort        INTEGER NOT NULL DEFAULT 100,
+    note        TEXT DEFAULT '-'
+);
+
+CREATE TABLE IF NOT EXISTS brand_section_code (
+    brand_code   TEXT NOT NULL REFERENCES brand(brand_code) ON UPDATE CASCADE,
+    type_code    TEXT NOT NULL REFERENCES section_type(type_code) ON UPDATE CASCADE,
+    section_code TEXT NOT NULL CHECK (section_code GLOB '[A-Z0-9][A-Z0-9]*' AND length(section_code) BETWEEN 2 AND 4),
+    PRIMARY KEY (brand_code, type_code)
+);
+CREATE INDEX IF NOT EXISTS idx_brand_section_code_code ON brand_section_code(section_code);
+CREATE TRIGGER IF NOT EXISTS brand_section_code_one_brand_insert
+BEFORE INSERT ON brand_section_code
+WHEN EXISTS (SELECT 1 FROM brand_section_code x WHERE x.section_code = NEW.section_code AND x.brand_code <> NEW.brand_code)
+BEGIN SELECT RAISE(ABORT, 'section_code already belongs to another brand'); END;
+CREATE TRIGGER IF NOT EXISTS brand_section_code_one_brand_update
+BEFORE UPDATE OF section_code, brand_code ON brand_section_code
+WHEN EXISTS (SELECT 1 FROM brand_section_code x WHERE x.section_code = NEW.section_code AND x.brand_code <> NEW.brand_code)
+BEGIN SELECT RAISE(ABORT, 'section_code already belongs to another brand'); END;
+
+INSERT OR IGNORE INTO brand_section_code (brand_code, type_code, section_code)
+SELECT brand_code, goods_type, section_code FROM data_tool_brand_section_code;
+
+CREATE TABLE brand_info (brand_code TEXT PRIMARY KEY REFERENCES brand(brand_code) ON UPDATE CASCADE,
+                          prefix TEXT DEFAULT '-', note TEXT DEFAULT '-');

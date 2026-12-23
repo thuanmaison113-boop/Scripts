@@ -180,11 +180,11 @@ SELECT g.shop_code   AS sap_code,
        b.brand_code  AS brand_code,
        (SELECT s.shop_code
         FROM shop s
-        WHERE s.shop_code = TRIM(bs.frefix) || ' ' || g.shop_code
-          AND COALESCE(TRIM(bs.frefix), '') NOT IN ('', '-')) AS resolved_code
+        WHERE s.shop_code = TRIM(bs.prefix) || ' ' || g.shop_code
+          AND COALESCE(TRIM(bs.prefix), '') NOT IN ('', '-')) AS resolved_code
 FROM shop g
 CROSS JOIN brand b
-LEFT JOIN brand_section bs ON bs.brand_code = b.brand_code
+LEFT JOIN "brand_info" bs ON bs.brand_code = b.brand_code
 WHERE g.is_generic = 1
   AND b.is_active = 1;
 
@@ -197,7 +197,8 @@ SELECT
     NULLIF(input_standard, 0)                 AS product_qty,
     NULLIF(input_taras_defect, 0)             AS taras_qty,
     NULLIF(input_paper_bag, 0)                AS paper_qty,
-    NULLIF(input_visual_merchandising, 0)     AS vm_qty
+    NULLIF(input_visual_merchandising, 0)     AS vm_qty,
+    delivery_order_num                        AS do_num
 FROM inbound
 WHERE current_action = 'post'
   AND status <> 'complete'
@@ -231,3 +232,25 @@ FROM (
     UNION ALL SELECT strap AS section_code, brand_code, brand_name, 'strap' AS goods_type FROM brand_section
 )
 WHERE section_code IS NOT NULL AND TRIM(section_code) NOT IN ('', '-');
+
+CREATE VIEW brand_section AS
+ SELECT i.rowid AS id, i.brand_code, COALESCE(b.brand_name, '-') AS brand_name, i.prefix,
+   COALESCE(MAX(CASE c.type_code WHEN 'multi'     THEN c.section_code END), '-') AS multi_type,
+   COALESCE(MAX(CASE c.type_code WHEN 'shoe'      THEN c.section_code END), '-') AS shoe,
+   COALESCE(MAX(CASE c.type_code WHEN 'bag'       THEN c.section_code END), '-') AS bag,
+   COALESCE(MAX(CASE c.type_code WHEN 'wallet'    THEN c.section_code END), '-') AS wallet,
+   COALESCE(MAX(CASE c.type_code WHEN 'vmr'       THEN c.section_code END), '-') AS vmr,
+   COALESCE(MAX(CASE c.type_code WHEN 'sandal'    THEN c.section_code END), '-') AS sandal,
+   COALESCE(MAX(CASE c.type_code WHEN 'uniform'   THEN c.section_code END), '-') AS uniform,
+   COALESCE(MAX(CASE c.type_code WHEN 'gwp'       THEN c.section_code END), '-') AS gwp,
+   COALESCE(MAX(CASE c.type_code WHEN 'paper_bag' THEN c.section_code END), '-') AS paper_bag,
+   COALESCE(MAX(CASE c.type_code WHEN 'clothes'   THEN c.section_code END), '-') AS clothes,
+   COALESCE(MAX(CASE c.type_code WHEN 'strap'     THEN c.section_code END), '-') AS strap,
+   i.note
+ FROM brand_info i LEFT JOIN brand b ON b.brand_code = i.brand_code
+ LEFT JOIN brand_section_code c ON c.brand_code = i.brand_code
+ GROUP BY i.brand_code;
+
+ CREATE VIEW data_tool_brand_section_code AS
+ SELECT c.section_code, c.brand_code, COALESCE(b.brand_name, '-') AS brand_name, c.type_code AS goods_type
+ FROM brand_section_code c LEFT JOIN brand b ON b.brand_code = c.brand_code;
